@@ -1,0 +1,51 @@
+Guide d'entretien de recrutement - TalentMatch
+Version: 2026-01
+Derniere mise a jour: 2026-01-15
+
+1. Preparation (avant l'entretien)
+- Relire le CV, la lettre de motivation et la fiche de poste.
+- Definir les objectifs de l'entretien (validation technique, motivation, fit culturel).
+- Preparer des questions comportementales et situationnelles.
+- Prevoir 45 a 60 minutes : 5 min accueil, 15 min parcours candidat, 20 min competences, 10 min motivation/projet, 10 min questions candidat.
+
+2. Accueil et cadre
+- Se presenter (nom, role) et rappeler le contexte du poste.
+- Expliquer le deroulement de l'entretien et le timing.
+- Preciser que des notes seront prises et que les informations restent confidentielles.
+
+3. Trame de questions recommandee
+A. Parcours et experience
+- "Pouvez-vous me presenter votre parcours en quelques minutes ?"
+- "Quelle realisation professionnelle vous rend le plus fier/fiere et pourquoi ?"
+- "Quel a ete votre role precis dans ce projet ?"
+
+B. Competences techniques (adapter au poste)
+- "Quelles technologies/outils maitrisez-vous le mieux ? Donnez un exemple concret."
+- "Comment diagnostiquez-vous un probleme complexe en production ?"
+- "Decrivez une situation ou vous avez du apprendre rapidement une nouvelle competence."
+
+C. Savoir-etre et collaboration
+- "Comment reagissez-vous face a un desaccord avec un collegue ou un manager ?"
+- "Donnez un exemple de travail en equipe reussi."
+- "Comment organisez-vous vos priorites quand les delais sont serres ?"
+
+D. Motivation et projection
+- "Pourquoi ce poste et pourquoi TalentMatch / notre client ?"
+- "Qu'attendez-vous de votre futur manager ?"
+- "Ou vous projetez-vous dans 2 a 3 ans ?"
+
+4. Bonnes pratiques
+- Poser des questions ouvertes, puis relancer avec des demandes d'exemples concrets (methode STAR : Situation, Tache, Action, Resultat).
+- Laisser le candidat parler (regle 70/30 : candidat parle 70% du temps).
+- Prendre des notes factuelles (citations, exemples, faits) plutot que des jugements.
+- Eviter toute question discriminatoire (situation familiale, projets personnels, origines, convictions, sante hors aptitude poste).
+
+5. Cloture
+- Laisser le temps aux questions du candidat.
+- Expliquer les prochaines etapes et le delai de retour.
+- Remercier le candidat pour son temps.
+
+6. Debrief (apres l'entretien)
+- Completer la grille d'evaluation dans les 24 heures.
+- Partager un compte rendu factuel au manager/recruteur.
+- Se baser sur des preuves observees, pas sur des impressions generales.

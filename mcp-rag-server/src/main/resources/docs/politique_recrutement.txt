@@ -1,0 +1,33 @@
+Politique de recrutement - TalentMatch
+Version: 2026-01
+Derniere mise a jour: 2026-01-15
+
+1. Objet
+La presente politique definit les principes et regles applicables au recrutement des collaborateurs de TalentMatch et de ses clients dans le cadre des prestations de recrutement.
+
+2. Principes fondamentaux
+- Egalite de traitement : aucun candidat ne peut faire l'objet d'une discrimination fondee sur l'origine, le sexe, l'age, le handicap, la religion, les opinions politiques, l'orientation sexuelle ou tout autre critere protege par la loi.
+- Transparence : chaque offre d'emploi doit mentionner le titre du poste, le lieu, le type de contrat, la fourchette de remuneration (quand disponible), les competences requises et le processus de selection.
+- Confidentialite : les donnees des candidats sont traitees de maniere confidentielle et utilisees uniquement pour le processus de recrutement.
+- Traçabilite : chaque etape du processus (sourcing, prequalification, entretien, decision) est documentee dans le dossier de candidature.
+
+3. Processus de recrutement standard
+Etape 1 - Publication de l'offre : validation du besoin par le manager recruteur, redaction de la fiche de poste, publication sur les canaux agrees.
+Etape 2 - Prequalification : verification des prerequis (diplome, annees d'experience, competences cles) et tri des candidatures.
+Etape 3 - Entretiens : au minimum un entretien RH et un entretien technique/manager. Un test technique peut etre demande selon le poste.
+Etape 4 - Evaluation : notation selon la grille d'evaluation officielle TalentMatch (competences techniques, savoir-etre, adequation poste, motivation).
+Etape 5 - Decision et offre : validation finale par le manager et le service RH, emission de la proposition ecrite.
+Etape 6 - Integration : accueil, signature du contrat, parcours d'onboarding.
+
+4. Delais indicatifs
+- Accuse de reception de candidature : sous 48 heures ouvrees.
+- Retour apres prequalification : sous 10 jours ouvrables.
+- Retour final apres dernier entretien : sous 7 jours ouvrables.
+
+5. Gestion des donnees candidats
+Les dossiers de candidature sont conserves pendant 2 ans apres le dernier contact, sauf opposition du candidat. Le candidat peut demander l'acces, la rectification ou la suppression de ses donnees via rh@talentmatch.example.
+
+6. Responsabilites
+- Recruteur / Charge de recrutement : pilotage du processus et respect des delais.
+- Manager recruteur : definition du besoin, participation aux entretiens, decision finale.
+- Service RH : garantie de conformite, archivage, reporting.

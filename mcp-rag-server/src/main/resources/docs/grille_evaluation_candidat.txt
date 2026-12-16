@@ -1,0 +1,58 @@
+Grille d'evaluation candidat - TalentMatch
+Version: 2026-01
+Derniere mise a jour: 2026-01-15
+
+Instructions
+- Evaluer chaque critere sur une echelle de 1 a 5.
+- Appuyer chaque note par des preuves (exemples, tests, reponses du candidat).
+- Le score final est une aide a la decision, pas un automatism.
+
+Echelle de notation
+1 = Insuffisant : ne repond pas au critere, exemples faibles ou absents.
+2 = Partiel : bases presentes mais lacunes importantes.
+3 = Satisfaisant : repond au critere avec des exemples concrets.
+4 = Bon : maitrise solide, exemples pertinents et reproductibles.
+5 = Excellent : expertise / comportement exemplaire, impact demontre.
+
+Criteres (poids suggere)
+1. Competences techniques requises (30%)
+   - Maitrise des outils/technologies du poste
+   - Qualite des realisations presentees
+   - Capacite a resoudre un probleme technique
+2. Experience et adequation au poste (20%)
+   - Pertinence des experiences precedentes
+   - Niveau d'autonomie attendu
+   - Comprehension des enjeux du role
+3. Communication (15%)
+   - Clarte et structure des reponses
+   - Capacite d'ecoute
+   - Capacite a vulgariser / expliquer
+4. Collaboration et savoir-etre (15%)
+   - Travail en equipe
+   - Gestion des feedbacks / conflits
+   - Attitude professionnelle
+5. Motivation et adequation culturelle (10%)
+   - Interet pour le poste et l'entreprise
+   - Coherence du projet professionnel
+   - Engagement
+6. Potentiel d'apprentissage (10%)
+   - Curiosite, capacite a apprendre
+   - Adaptabilite
+   - Prise d'initiative
+
+Calcul du score (exemple)
+Score pondere /100 = (Tech*6) + (Experience*4) + (Communication*3) + (Collaboration*3) + (Motivation*2) + (Potentiel*2)
+(chaque note sur 5 ; score max = 100)
+
+Seuils de recommandation (indicatifs)
+- 80-100 : Recommandation forte (GO)
+- 65-79 : Recommandation (GO avec reserves eventuelles)
+- 50-64 : Avis mitige (a completer par un second entretien)
+- < 50 : Non recommande (NO GO)
+
+Compte rendu de synthese (a remplir)
+- Points forts observes :
+- Points de vigilance :
+- Adequation au poste (Oui / Oui avec reserves / Non) :
+- Decision proposee :
+- Prochaine etape :
