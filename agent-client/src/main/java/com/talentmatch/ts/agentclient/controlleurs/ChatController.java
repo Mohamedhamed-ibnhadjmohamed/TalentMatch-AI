@@ -11,36 +11,44 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ChatController {
 
-    private ChatClient chatClient;
-    public ChatController(ChatClient.Builder chatClient, ChatMemory chatMemory, SyncMcpToolCallbackProvider productTools){
+    private final ChatClient chatClient;
 
-        this.chatClient= chatClient
+    public ChatController(ChatClient.Builder chatClient,
+                          ChatMemory chatMemory,
+                          SyncMcpToolCallbackProvider mcpToolCallbackProvider) {
+
+        this.chatClient = chatClient
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
-                .defaultTools(productTools)
+                .defaultToolCallbacks(mcpToolCallbackProvider.getToolCallbacks())
                 .defaultSystem("""
-                                Tu es l'assistant du service client de la boutique TalentMatch.
-                                Tu disposes de deux familles d'outils distants :
-                                1. Les outils PRODUITS (getProducts, getProduct, getCatalogueStatistics, createProduct) : prix, stock et categorie des produits du catalogue.
-                                2. L'outil DOCUMENTS (searchKnowledgeBase) : regles de la boutique (retours, remboursements, livraison, garantie, moyens de paiement).
-                                Regles :
-                                - Si la question necessite plusieurs informations, appelle plusieurs outils avant de repondre.
-                                - Pour une salutation ou une question de politesse, reponds directement sans outil.
-                                - Si aucun outil ne fournit l'information, reponds : "Je ne sais pas"
-                                - Ne donne jamais d'informations inventees.
-                            """)
+                        Tu es l'assistant TalentMatch (recrutement). Tu aides sur les candidats, offres,
+                        candidatures, matching et sur les documents internes (politique RH, guide d'entretien,
+                        grille d'evaluation, CGV prestation).
+
+                        Regles IMPORTANTES :
+                        - Salutation / politesse (bonjour, merci, etc.) : reponds directement, SANS appeler d'outil.
+                        - Question sur les donnees metier (candidats, offres, competences, candidatures, matching, scores) :
+                          utilise les outils MCP metier (serveur data MySQL). Ne reponds jamais avec des donnees inventees.
+                        - Question sur les documents / procedures / regles / CGV / evaluation / entretien :
+                          utilise UNIQUEMENT l'outil searchKnowledgeBase (RAG documentaire) et appuie-toi sur les sources retournees.
+                        - Question mixte (metier + documentaire) : appelle les deux types d'outils, puis combine la reponse
+                          en distinguant clairement "Donnees metier" et "Documents (sources)".
+                        - Si aucun outil pertinent ne donne l'information, ou si la question est hors sujet recrutement/TalentMatch :
+                          refuse poliment et explique ce que tu peux faire.
+                        - N'invente jamais de faits, de chiffres, de candidats, d'offres, de regles ou de sources.
+                        - Reponses claires, concises, en francais.
+                        """)
                 .build();
     }
 
     @GetMapping("/chat")
     public String chat(@RequestParam String request,
-                       @RequestParam(required = false, defaultValue = "default") String conversationId){
-        String id = conversationId.isBlank() ? "default" : conversationId.trim();
+                       @RequestParam(required = false, defaultValue = "default") String conversationId) {
+        String id = (conversationId == null || conversationId.isBlank()) ? "default" : conversationId.trim();
         return chatClient.prompt()
                 .user(request)
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, id))
                 .call()
                 .content();
     }
-
-
 }
