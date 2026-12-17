@@ -1,0 +1,67 @@
+<div class="page">
+  <section class="hero">
+    <div class="eyebrow">Plateforme de recrutement intelligente</div>
+    <h1>Bienvenue sur TalentMatch AI</h1>
+    <p>
+      Un assistant conversationnel qui interroge vos données de recrutement et vos documents internes
+      via des outils MCP, avec Spring AI et Gemini. Posez une question en langage naturel : l'agent
+      choisit automatiquement la bonne source.
+    </p>
+    <a class="btn btn-light" routerLink="/chat">
+      <app-icon name="sparkles" [size]="17" />
+      Démarrer une conversation
+    </a>
+  </section>
+
+  <div class="section-heading">
+    <h2>Accès rapide</h2>
+    <p class="muted small">Naviguez vers une section ou interrogez directement l'assistant.</p>
+  </div>
+
+  <div class="grid grid-4 quick-grid">
+    <a class="quick-card" routerLink="/chat">
+      <span class="quick-icon"><app-icon name="chat" [size]="20" /></span>
+      <strong>Assistant IA</strong>
+      <span class="muted small">Candidats, offres, documents</span>
+    </a>
+    <a class="quick-card" routerLink="/candidats" [queryParams]="{ q: 'Liste des candidats' }">
+      <span class="quick-icon"><app-icon name="users" [size]="20" /></span>
+      <strong>Candidats</strong>
+      <span class="muted small">Consultation via l'assistant</span>
+    </a>
+    <a class="quick-card" routerLink="/offres" [queryParams]="{ q: 'Liste des offres d emploi' }">
+      <span class="quick-icon"><app-icon name="briefcase" [size]="20" /></span>
+      <strong>Offres</strong>
+      <span class="muted small">Consultation via l'assistant</span>
+    </a>
+    <a class="quick-card" routerLink="/candidatures" [queryParams]="{ q: 'Liste des candidatures' }">
+      <span class="quick-icon"><app-icon name="file" [size]="20" /></span>
+      <strong>Candidatures</strong>
+      <span class="muted small">Statut et score de matching</span>
+    </a>
+  </div>
+
+  <div class="grid grid-2 info-grid">
+    <div class="card">
+      <div class="card-title">Sources accessibles par l'assistant</div>
+      <p class="card-desc">L'agent orchestre ces outils côté serveur ; le frontend ne les appelle pas.</p>
+      <ul class="source-list">
+        <li><app-icon name="database" [size]="16" /> <strong>Données métier</strong> — candidats, offres, compétences, candidatures (MySQL)</li>
+        <li><app-icon name="file" [size]="16" /> <strong>Documents</strong> — politique RH, guide d'entretien, grille d'évaluation, CGV</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Statistiques</div>
+      <p class="card-desc">
+        Aucun endpoint REST de comptage n'est exposé par <code>agent-client</code>. Aucun chiffre n'est
+        donc affiché ici : demandez par exemple « combien de candidats ? » à l'assistant, qui interroge
+        la base via les outils MCP.
+      </p>
+      <a class="btn btn-outline btn-small" routerLink="/chat" [queryParams]="{ q: 'Combien de candidats sont enregistres ?' }">
+        Poser la question à l'assistant
+        <app-icon name="arrow" [size]="16" />
+      </a>
+    </div>
+  </div>
+</div>

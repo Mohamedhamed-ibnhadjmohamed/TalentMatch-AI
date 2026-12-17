@@ -1,0 +1,51 @@
+<div class="alert alert-info">
+  <app-icon name="info" [size]="18" />
+  <div>
+    <strong>API REST non disponible</strong>
+    <div>{{ description() }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">{{ title() }} : fonctionnalité en attente du backend</div>
+  <p class="card-desc">
+    Les éléments ci-dessous sont les endpoints qui devraient être ajoutés à <code>agent-client</code> pour
+    rendre cette page opérationnelle. Ils sont <strong>indicatifs et non implémentés</strong> : le frontend
+    ne les appelle pas.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Méthode</th>
+          <th>Chemin proposé</th>
+          <th>Utilité</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (endpoint of endpoints(); track endpoint.path) {
+          <tr>
+            <td><span class="badge badge-blue">{{ endpoint.method }}</span></td>
+            <td><code>{{ endpoint.path }}</code></td>
+            <td>{{ endpoint.purpose }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="next-step">
+    <div>
+      <strong>En attendant : utiliser l'assistant IA</strong>
+      <p class="muted small">
+        L'assistant interroge déjà les données via les outils MCP du serveur data. Une question préremplie
+        peut lui être envoyée directement.
+      </p>
+    </div>
+    <a class="btn btn-primary btn-small" routerLink="/chat" [queryParams]="{ q: question() }">
+      <app-icon name="chat" [size]="16" />
+      Interroger l'assistant
+    </a>
+  </div>
+</div>

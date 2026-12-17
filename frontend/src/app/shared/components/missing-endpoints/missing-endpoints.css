@@ -1,0 +1,25 @@
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .85em;
+  background: var(--gray-100);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.next-step {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  background: var(--gray-50);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  justify-content: space-between;
+}
+
+.next-step p { margin-bottom: 0; }
+
+@media (max-width: 680px) {
+  .next-step { flex-direction: column; align-items: flex-start; }
+}

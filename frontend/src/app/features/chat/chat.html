@@ -1,0 +1,92 @@
+<div class="page chat-page">
+  <div class="page-title">
+    <h2>Assistant IA</h2>
+    <p>
+      Questions sur les candidats, offres, compétences, candidatures et documents de recrutement.
+      Les données proviennent des outils MCP de l'agent.
+    </p>
+  </div>
+
+  <div class="chat-card">
+    <div class="chat-header">
+      <span class="agent-avatar"><app-icon name="sparkles" [size]="17" /></span>
+      <div>
+        <strong>Assistant TalentMatch</strong>
+        <div class="muted small">Gemini · outils MCP</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="chat-status">
+        <span class="status-dot"></span>
+        <span class="small muted">Conversation</span>
+        <code [title]="conversationId()">{{ shortId() }}</code>
+      </div>
+      <button
+        class="btn btn-outline btn-small"
+        type="button"
+        (click)="newConversation()"
+        [disabled]="loading()"
+        title="Générer un nouvel identifiant de conversation"
+      >
+        <app-icon name="refresh" [size]="15" />
+        Nouvelle conversation
+      </button>
+    </div>
+
+    <div class="chat-messages" aria-live="polite">
+      @for (message of messages(); track message.id) {
+        <div class="bubble-row" [class.user]="message.role === 'user'">
+          <div class="bubble-avatar">{{ message.role === 'user' ? 'Moi' : 'AI' }}</div>
+          <div class="bubble-column">
+            <div class="bubble" [class.bubble-error]="message.role === 'error'">{{ message.content }}</div>
+            <div class="bubble-meta">{{ formatTime(message.sentAt) }}</div>
+          </div>
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="bubble-row">
+          <div class="bubble-avatar">AI</div>
+          <div class="bubble-column">
+            <div class="bubble typing" aria-label="L assistant réfléchit">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div #scrollAnchor></div>
+    </div>
+
+    @if (messages().length === 1) {
+      <div class="suggestions">
+        <span class="small muted">Suggestions :</span>
+        <div class="chips">
+          @for (suggestion of suggestions; track suggestion) {
+            <button class="chip" type="button" (click)="ask(suggestion)" [disabled]="loading()">
+              {{ suggestion }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <form class="chat-composer" [formGroup]="form" (ngSubmit)="send()">
+      <div class="composer-row">
+        <textarea
+          formControlName="message"
+          rows="1"
+          placeholder="Posez votre question..."
+          aria-label="Votre message"
+          (keydown)="onEnter($event)"
+        ></textarea>
+        <button class="btn btn-primary" type="submit" [disabled]="loading() || form.invalid">
+          <app-icon name="send" [size]="16" />
+          Envoyer
+        </button>
+      </div>
+      <div class="composer-hint">
+        Entrée pour envoyer · Maj + Entrée pour un retour à la ligne · historique isolé par conversationId
+      </div>
+    </form>
+  </div>
+</div>

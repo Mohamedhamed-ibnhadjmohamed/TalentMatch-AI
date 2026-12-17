@@ -2,18 +2,18 @@
 
 TalentMatch AI est une plateforme de recrutement intelligente construite autour d'une architecture **Spring Boot 4.2 + Spring AI 2.1 + MCP**.
 
-Le projet est composé de trois modules :
+Le projet est composé de quatre modules :
 
+- un **frontend Angular** (`frontend/`) : interface en français (dashboard, assistant IA, pages de consultation),
 - un **agent backend** (`agent-client`) : API REST de chat et orchestration des outils MCP via Gemini,
 - un **serveur MCP Data** (`mcp-data-server`) : accès aux données métier (candidats, offres, compétences, candidatures) en MySQL,
 - un **serveur MCP RAG** (`mcp-rag-server`) : recherche documentaire dans les documents recrutement via embeddings Ollama.
 
-> Aucun frontend n'est inclus dans ce dépôt pour le moment.
-
 ## Architecture
 
 ```text
-Client REST / Swagger (futur frontend)
+Frontend Angular (:4200)
+  - /api proxy -> agent-client
                  |
                  v
 agent-client (:8081)
@@ -43,6 +43,7 @@ mcp-data-server (:9090)     mcp-rag-server (:9091)
 
 | Module | Rôle | Port par défaut |
 |---|---|---:|
+| `frontend/` | Interface Angular 22 : dashboard, chat, consultation des données | `4200` |
 | `agent-client/` | API REST de chat, Spring AI (Gemini), mémoire de conversation, client MCP, sécurité | `8081` |
 | `mcp-data-server/` | Serveur MCP métier : MySQL, 4 entités/repositories, 20 outils CRUD | `9090` |
 | `mcp-rag-server/` | Serveur MCP RAG : ingestion txt/pdf, vectorisation, recherche sémantique | `9091` |
@@ -57,12 +58,14 @@ mcp-data-server (:9090)     mcp-rag-server (:9091)
 - **Mémoire** : Spring AI Session (`InMemorySessionRepository` + `DefaultSessionService` + `SessionMemoryAdvisor`)
 - **Embeddings RAG** : Ollama + `nomic-embed-text`, `SimpleVectorStore` en mémoire
 - **Base de données** : MySQL 8+ (Spring Data JPA / Hibernate) — **uniquement dans `mcp-data-server`**
-- **Build** : Maven Wrapper (`mvnw`, `mvnw.cmd`)
+- **Frontend** : Angular 22, TypeScript, Standalone Components, Reactive Forms, signals
+- **Build** : Maven Wrapper (`mvnw`, `mvnw.cmd`) côté backend, npm côté frontend
 - **Utilitaires** : Lombok, Spring Actuator, Springdoc OpenAPI et Spring Security (agent-client)
 
 ## Prérequis
 
 - JDK 21 installé et `JAVA_HOME` configuré
+- Node.js 26+ et npm (pour `frontend`)
 - MySQL 8+ en cours d'exécution (pour `mcp-data-server`)
 - Ollama en cours d'exécution (pour `mcp-rag-server`)
 - Modèle d'embedding Ollama téléchargé : `nomic-embed-text`
@@ -180,6 +183,26 @@ $env:GEMINI_API_KEY="votre_cle_api"
 .\mvnw.cmd spring-boot:run
 ```
 
+### 5. Frontend Angular
+
+```powershell
+cd "D:\Projets\TalentMatch AI\frontend"
+npm install
+npm start
+```
+
+Interface disponible sur <http://localhost:4200>. Le détail est dans `frontend/README.md`.
+
+## Intégration frontend ↔ backend
+
+- Le frontend appelle uniquement `agent-client` via une URL relative `/api`, proxifiée vers `http://localhost:8081`
+  par `frontend/proxy.conf.json` : `/api/chat?...` → `/chat?...`. Aucun CORS n'est nécessaire en développement.
+- Il ne communique **ni avec MySQL, ni directement avec les serveurs MCP** (9090/9091).
+- Les pages `/candidats`, `/offres` et `/candidatures` affichent un état « endpoints manquants » :
+  `agent-client` n'expose aucun endpoint REST CRUD ni endpoint de statistiques. Aucune donnée fictive n'est affichée.
+- Le chatbot conserve un `conversationId` et propose un bouton « Nouvelle conversation ».
+- La clé Gemini reste côté backend : aucune clé n'est embarquée dans le bundle Angular.
+
 ## Endpoint de l'agent
 
 ### Chat
@@ -240,6 +263,9 @@ cd "D:\Projets\TalentMatch AI\mcp-data-server"
 
 cd "D:\Projets\TalentMatch AI\mcp-rag-server"
 .\mvnw.cmd test
+
+cd "D:\Projets\TalentMatch AI\frontend"
+npm run build
 ```
 
 > Les tests et le démarrage peuvent dépendre de services externes (MySQL, Ollama, clé Gemini, serveurs MCP).
@@ -248,6 +274,7 @@ cd "D:\Projets\TalentMatch AI\mcp-rag-server"
 
 ```text
 TalentMatch AI/
+├── frontend/           # Interface Angular 22 (dashboard, chat, consultation)
 ├── agent-client/       # API REST, Spring AI Gemini, mémoire de session, client MCP
 ├── mcp-data-server/    # Serveur MCP métier (MySQL, JPA, outils CRUD)
 ├── mcp-rag-server/     # Serveur MCP RAG (Ollama embeddings, vector store, docs)
@@ -258,4 +285,5 @@ TalentMatch AI/
 
 - L'historique de conversation est stocké **en mémoire** dans l'agent : il disparaît au redémarrage. Une persistance (par exemple JDBC) n'est pas implémentée à ce jour.
 - Le serveur RAG utilise un vector store **en mémoire** : les documents sont ré-ingérés à chaque démarrage (nécessite Ollama).
-- Le port de l'agent est actuellement `8081` dans le code. Si vous le modifiez, mettez aussi à jour ce README et la configuration MCP.
+- Le port de l'agent est actuellement `8081` dans le code. Si vous le modifiez, mettez aussi à jour ce README, `frontend/proxy.conf.json` et `frontend/src/environments/environment.ts`.
+- Le proxy Angular n'est actif qu'en développement (`ng serve`). En production, prévoyez un reverse proxy vers `agent-client` ou activez le CORS côté backend.

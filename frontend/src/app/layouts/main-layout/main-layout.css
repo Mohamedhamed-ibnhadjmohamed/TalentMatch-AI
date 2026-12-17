@@ -1,0 +1,9 @@
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-footer {
+  line-height: 1.5;
+}
