@@ -1,65 +1,71 @@
 # TalentMatch AI
 
-TalentMatch AI est une plateforme de recrutement intelligente construite autour d'une architecture **Spring Boot + Spring AI + MCP**.  
-Le projet combine :
+TalentMatch AI est une plateforme de recrutement intelligente construite autour d'une architecture **Spring Boot 4.2 + Spring AI 2.1 + MCP**.
 
-- un **backend agent** (API REST + chat IA) qui orchestre des outils MCP,
-- un **serveur MCP Data** pour les données métier (candidats, offres, candidatures, matching),
-- un **serveur MCP RAG** pour la recherche documentaire (politiques/conditions) via embeddings.
+Le projet est composé de trois modules :
 
-> État actuel : backend et serveurs MCP présents. Le frontend Angular prévu dans la documentation n'est pas encore inclus dans ce dépôt.
+- un **agent backend** (`agent-client`) : API REST de chat et orchestration des outils MCP via Gemini,
+- un **serveur MCP Data** (`mcp-data-server`) : accès aux données métier (candidats, offres, compétences, candidatures) en MySQL,
+- un **serveur MCP RAG** (`mcp-rag-server`) : recherche documentaire dans les documents recrutement via embeddings Ollama.
+
+> Aucun frontend n'est inclus dans ce dépôt pour le moment.
 
 ## Architecture
 
 ```text
-Client (REST / Swagger / futur frontend)
-                |
-                v
+Client REST / Swagger (futur frontend)
+                 |
+                 v
 agent-client (:8081)
-  - API REST
-  - Spring Security (base)
-  - ChatClient Spring AI (Gemini)
+  - GET /chat (conversationId)
+  - Spring AI ChatClient (Gemini)
+  - Mémoire de conversation en RAM (SessionMemoryAdvisor)
   - Client MCP (Streamable HTTP)
-        |                         |
-        | tools MCP               | tools MCP
-        v                         v
+        |                          |
+        | outils MCP               | outils MCP
+        v                          v
 mcp-data-server (:9090)     mcp-rag-server (:9091)
-  - MySQL (talentmatch)       - Documents (classpath:docs)
-  - Outils métier             - Embeddings Ollama (nomic-embed-text)
-  - Matching déterministe     - Vector store / recherche sémantique
+  - MySQL (talentmatch)      - Documents (classpath:docs)
+  - 4 tables / 20 outils     - Embeddings Ollama (nomic-embed-text)
+    CRUD                     - SimpleVectorStore (RAM)
+                             - searchKnowledgeBase
 ```
 
 ### Principes
-- Le LLM **n'accède pas directement** à la base de données : il passe par des outils MCP.
-- Le matching candidat/offre est **déterministe** (compétences + expérience), calculé côté serveur data.
-- Le serveur RAG répond uniquement à partir des documents ingérés.
+
+- Le LLM **n'accède pas directement** à la base de données : il passe exclusivement par les outils MCP.
+- `agent-client` **ne contient ni couche SQL/JPA ni code RAG local** : toute la donnée vient des serveurs MCP.
+- Les données métier (MySQL) et la documentation (RAG) sont servies par deux serveurs MCP distincts.
+- La mémoire de conversation est **isolée par `conversationId`** et stockée en mémoire : elle est perdue au redémarrage de l'agent.
+- Le score de matching est un champ de la table `candidatures` (`score_matching`) renseigné via les outils de candidature. Il n'existe pas (actuellement) d'outil dédié au calcul automatique du matching.
 
 ## Modules
 
 | Module | Rôle | Port par défaut |
 |---|---|---:|
-| `agent-client/` | Backend principal : endpoints REST, chat IA, intégration MCP client, sécurité | `8081` |
-| `mcp-data-server/` | Serveur MCP métier : MySQL + outils candidats/offres/candidatures/matching + seed démo | `9090` |
-| `mcp-rag-server/` | Serveur MCP RAG : ingestion de documents et recherche dans la base de connaissances | `9091` |
+| `agent-client/` | API REST de chat, Spring AI (Gemini), mémoire de conversation, client MCP, sécurité | `8081` |
+| `mcp-data-server/` | Serveur MCP métier : MySQL, 4 entités/repositories, 20 outils CRUD | `9090` |
+| `mcp-rag-server/` | Serveur MCP RAG : ingestion txt/pdf, vectorisation, recherche sémantique | `9091` |
 
 ## Stack technique
 
 - **Java 21**
 - **Spring Boot 4.2.0**
 - **Spring AI 2.1.0**
-- **MCP (Streamable HTTP)** : `spring-ai-starter-mcp-client` / `spring-ai-starter-mcp-server-webmvc`
-- **LLM chat** : Google Gemini (`gemini-3.5-flash-lite` via Spring AI)
-- **Embeddings RAG** : Ollama + `nomic-embed-text`
-- **Base de données** : MySQL 8+ (Spring Data JPA / Hibernate)
+- **MCP (Streamable HTTP)** : `spring-ai-starter-mcp-client` (agent) / `spring-ai-starter-mcp-server-webmvc` (serveurs)
+- **LLM chat** : Google Gemini (`gemini-3.5-flash-lite`)
+- **Mémoire** : Spring AI Session (`InMemorySessionRepository` + `DefaultSessionService` + `SessionMemoryAdvisor`)
+- **Embeddings RAG** : Ollama + `nomic-embed-text`, `SimpleVectorStore` en mémoire
+- **Base de données** : MySQL 8+ (Spring Data JPA / Hibernate) — **uniquement dans `mcp-data-server`**
 - **Build** : Maven Wrapper (`mvnw`, `mvnw.cmd`)
-- **Utilitaires** : Lombok, Spring Actuator, Springdoc OpenAPI (agent-client)
+- **Utilitaires** : Lombok, Spring Actuator, Springdoc OpenAPI et Spring Security (agent-client)
 
 ## Prérequis
 
-- JDK 21 installé (`JAVA_HOME` configuré)
-- MySQL 8+ en cours d'exécution
-- Ollama en cours d'exécution (pour le RAG)
-- Modèle Ollama d'embedding téléchargé : `nomic-embed-text`
+- JDK 21 installé et `JAVA_HOME` configuré
+- MySQL 8+ en cours d'exécution (pour `mcp-data-server`)
+- Ollama en cours d'exécution (pour `mcp-rag-server`)
+- Modèle d'embedding Ollama téléchargé : `nomic-embed-text`
 - Une clé API Gemini
 
 Vérifications utiles (PowerShell) :
@@ -73,52 +79,73 @@ java -version
 
 ## Configuration
 
-### 1) Variables d'environnement
+### 1) Clé Gemini
 
-`agent-client` lit la clé Gemini depuis :
+`agent-client` lit la clé API depuis :
 
 - `GEMINI_API_KEY` (prioritaire)
 - ou `GOOGLE_GENAI_API_KEY` (fallback)
-
-Exemple (PowerShell) :
 
 ```powershell
 $env:GEMINI_API_KEY="votre_cle_api"
 ```
 
-### 2) Bases MySQL
+> **Important** : ne jamais committer de clé API dans `application.properties`. Préférez une variable d'environnement.
+> Le fichier `application-local.properties` (import optionnel) permet une configuration locale, mais il n'est pas ignoré par Git dans l'état actuel : ne le commitez pas.
 
-Par défaut (voir `application.properties` de chaque module) :
+### 2) Base MySQL
+
+Seul `mcp-data-server` utilise une base de données :
 
 | Module | Base | URL par défaut |
 |---|---|---|
-| `agent-client` | `gestionCatalogue` | `jdbc:mysql://localhost:3306/gestionCatalogue?createDatabaseIfNotExist=true` |
 | `mcp-data-server` | `talentmatch` | `jdbc:mysql://localhost:3306/talentmatch?createDatabaseIfNotExist=true` |
 
 Identifiants par défaut : `root` / mot de passe vide (à adapter en local).
+`spring.jpa.hibernate.ddl-auto=update` crée/met à jour les tables : `candidats`, `offres`, `competences`, `candidatures`.
 
-> Remarque : les deux modules n'utilisent pas la même base par défaut dans l'état actuel du code. Alignez la configuration selon votre besoin (démo catalogue vs. TalentMatch).
+`agent-client` n'a **aucune** configuration `spring.datasource` : il n'a pas de base locale.
 
 ### 3) Ports et endpoints MCP
 
-- MCP Data Server : `http://localhost:9090/mcp`
-- MCP RAG Server : `http://localhost:9091/mcp`
+| Service | URL |
+|---|---|
+| Agent REST | `http://localhost:8081` |
+| MCP Data Server | `http://localhost:9090/mcp` |
+| MCP RAG Server | `http://localhost:9091/mcp` |
 
-L'agent est configuré pour se connecter aux deux serveurs via `spring.ai.mcp.client.streamable-http.connections.*`.
+L'agent se connecte aux deux serveurs via :
+
+```properties
+spring.ai.mcp.client.streamable-http.connections.mcpproduct.url=http://localhost:9090/mcp
+spring.ai.mcp.client.streamable-http.connections.mcpknowledge.url=http://localhost:9091/mcp
+```
+
+> Les noms de connexions `mcpproduct` / `mcpknowledge` sont conservés pour compatibilité ; ils pointent respectivement vers le serveur métier et le serveur documentaire.
 
 ### 4) RAG (Ollama / ingestion)
 
-Configuration par défaut (`mcp-rag-server`) :
+Configuration par défaut de `mcp-rag-server` :
 
-- `spring.ai.ollama.base-url=http://localhost:11434`
-- `spring.ai.ollama.embedding.model=nomic-embed-text`
-- `rag.ingestion.enabled=true`
+```properties
+spring.ai.model.chat=none
+spring.ai.ollama.base-url=http://localhost:11434
+spring.ai.ollama.embedding.model=nomic-embed-text
+rag.ingestion.enabled=true
+```
 
-Au démarrage, le serveur RAG ingère les documents présents dans `mcp-rag-server/src/main/resources/docs/` (txt/pdf), les découpe, puis les vectorise.
+Au démarrage, le serveur RAG :
+
+1. lit les fichiers `.txt` et `.pdf` de `mcp-rag-server/src/main/resources/docs/`,
+2. ajoute les métadonnées `source` et `page`,
+3. découpe le texte en chunks de 200 tokens,
+4. vectorise les chunks dans un `SimpleVectorStore` en mémoire.
+
+`searchKnowledgeBase` retourne les passages pertinents avec leurs sources. Paramètres ajustables : `rag.top-k` (défaut `10`) et `rag.similarity-threshold` (défaut `0.5`).
 
 ## Démarrage
 
-Lancer les services dans l'ordre suivant.
+Lancer les services dans cet ordre.
 
 ### 1. Prérequis runtime
 
@@ -128,7 +155,7 @@ ollama serve
 ollama pull nomic-embed-text
 ```
 
-### 2. Démarrer le serveur MCP Data
+### 2. Serveur MCP Data
 
 ```powershell
 cd "D:\Projets\TalentMatch AI\mcp-data-server"
@@ -136,7 +163,7 @@ $env:JAVA_HOME="C:\Program Files\Java\jdk-21"
 .\mvnw.cmd spring-boot:run
 ```
 
-### 3. Démarrer le serveur MCP RAG
+### 3. Serveur MCP RAG
 
 ```powershell
 cd "D:\Projets\TalentMatch AI\mcp-rag-server"
@@ -144,7 +171,7 @@ $env:JAVA_HOME="C:\Program Files\Java\jdk-21"
 .\mvnw.cmd spring-boot:run
 ```
 
-### 4. Démarrer l'agent client
+### 4. Agent client
 
 ```powershell
 cd "D:\Projets\TalentMatch AI\agent-client"
@@ -153,71 +180,60 @@ $env:GEMINI_API_KEY="votre_cle_api"
 .\mvnw.cmd spring-boot:run
 ```
 
-## Endpoints (agent-client)
+## Endpoint de l'agent
 
-### Chat / RAG
+### Chat
 
-- `GET /chat?request=...&conversationId=...`  
-  Chat avec mémoire de conversation et outils MCP (produits + base de connaissances selon configuration/outils exposés).
-- `GET /rag-naif?question=...` (alias `/naive-rag`)  
-  Réponse basée sur l'outil MCP `searchKnowledgeBase` (RAG documentaire).
+- `GET /chat?request=...&conversationId=...`
 
-### API métier (exposée par `agent-client`)
+  - `request` (obligatoire) : question ou message de l'utilisateur.
+  - `conversationId` (optionnel, défaut `default`) : identifiant de conversation. Chaque identifiant possède son propre historique, isolé des autres.
+  - Le LLM dispose des outils MCP des deux serveurs et suit le prompt système TalentMatch (réponses en français, pas de données inventées, distinction entre données métier et documents sources).
 
-Le module contient aussi des contrôleurs REST "catalogue/produit" (héritage de la base TP) :
-
-- `/api/produits` (CRUD produits)
-- `/api/categories` (CRUD catégories)
-
-> Selon votre objectif TalentMatch, ces endpoints peuvent être remplacés/étendus par des endpoints candidats/offres/candidatures.
+Il n'existe pas d'autres endpoints métier dans `agent-client` : les anciens endpoints `/api/produits`, `/api/categories` et `/rag-naif` ont été retirés.
 
 ## Outils MCP exposés
 
-### `mcp-data-server` (métier TalentMatch)
+### `mcp-data-server` (20 outils)
 
-Outils principaux (exemples) :
-- Offres : `listJobOffers`, `getJobOffer`, `createJobOffer`
-- Candidats : `listCandidates`, `getCandidate`, `createCandidate`, `addSkillToCandidate`
-- Candidatures : `applyToJob`, `listApplications`, `updateApplicationStatus`, `getApplicationsForCandidate`
-- Matching : `matchCandidateToJob` (score déterministe 0-100, compétences + expérience)
+| Domaine | Outils |
+|---|---|
+| Candidats | `listCandidats`, `getCandidat`, `createCandidat`, `updateCandidat`, `deleteCandidat` |
+| Offres | `listOffres`, `getOffre`, `createOffre`, `updateOffre`, `deleteOffre` |
+| Compétences | `listCompetences`, `getCompetence`, `createCompetence`, `updateCompetence`, `deleteCompetence` |
+| Candidatures | `listCandidatures`, `getCandidature`, `createCandidature`, `updateCandidature`, `deleteCandidature` |
 
-Le serveur inclut aussi des outils de démo "catalogue produit" (`getProducts`, `getProduct`, etc.) issus du socle initial.
+Les outils de candidature permettent de renseigner `statut` et `scoreMatching` (champ `score_matching`).
 
-### `mcp-rag-server` (documentation)
+### `mcp-rag-server` (1 outil)
 
-- `searchKnowledgeBase` : recherche sémantique dans les documents ingérés (garantie, livraison, retour, CGV, etc.)
+- `searchKnowledgeBase(query)` : recherche sémantique dans les documents ingérés ; retourne les passages pertinents et la liste des sources (`nom de document`, `page` pour les PDF).
 
-## Données de démonstration
+## Documents intégrés au RAG
 
-`mcp-data-server` initialise automatiquement un jeu de données démo (candidats, recruteur, offres, compétences, candidature) si la base est vide.
-
-Pour désactiver :
-
-```properties
-app.seed.enabled=false
-```
+- `politique_recrutement.txt`
+- `guide_entretien.txt`
+- `grille_evaluation_candidat.txt`
+- `cgv_prestation_recrutement.pdf`
 
 ## Vérification / debug MCP
-
-Vous pouvez inspecter les serveurs MCP avec l'inspecteur MCP :
 
 ```powershell
 npx @modelcontextprotocol/inspector
 ```
 
 Puis tester :
+
 - `http://localhost:9090/mcp` (data)
 - `http://localhost:9091/mcp` (rag)
 
-Vérifier notamment `tools/list` puis un `tools/call`.
+Vérifier `tools/list`, puis un `tools/call`.
 
-## Tests
-
-Lancer les tests par module :
+## Tests et compilation
 
 ```powershell
 cd "D:\Projets\TalentMatch AI\agent-client"
-.\mvnw.cmd test
+.\mvnw.cmd clean compile
 
 cd "D:\Projets\TalentMatch AI\mcp-data-server"
 .\mvnw.cmd test
@@ -226,20 +242,20 @@ cd "D:\Projets\TalentMatch AI\mcp-rag-server"
 .\mvnw.cmd test
 ```
 
-> Certains tests/intégrations peuvent dépendre de services externes (MySQL, Ollama, clé API, configuration MCP) selon l'état du projet.
+> Les tests et le démarrage peuvent dépendre de services externes (MySQL, Ollama, clé Gemini, serveurs MCP).
 
-## Structure du dépôt (simplifiée)
+## Structure du dépôt
 
 ```text
 TalentMatch AI/
-├── agent-client/        # Backend principal (REST, Security, Spring AI, MCP Client)
-├── mcp-data-server/     # MCP Server métier (MySQL, JPA, outils matching)
-├── mcp-rag-server/      # MCP Server RAG (Ollama embeddings, vector store, docs)
+├── agent-client/       # API REST, Spring AI Gemini, mémoire de session, client MCP
+├── mcp-data-server/    # Serveur MCP métier (MySQL, JPA, outils CRUD)
+├── mcp-rag-server/     # Serveur MCP RAG (Ollama embeddings, vector store, docs)
 └── README.md
 ```
 
-## Notes / points d'attention
+## Points d'attention
 
-- Le projet contient encore des traces du socle "catalogue produit" (entités/outils/endpoints) en parallèle du domaine TalentMatch : c'est normal en phase de transition.
-- La configuration de sécurité et les endpoints REST TalentMatch peuvent évoluer dans les prochaines phases (JWT complet, rôles, CRUD métier côté agent).
-- Le README racine décrit l'architecture cible ; référez-vous aussi au code des modules pour l'état exact implémenté.
+- L'historique de conversation est stocké **en mémoire** dans l'agent : il disparaît au redémarrage. Une persistance (par exemple JDBC) n'est pas implémentée à ce jour.
+- Le serveur RAG utilise un vector store **en mémoire** : les documents sont ré-ingérés à chaque démarrage (nécessite Ollama).
+- Le port de l'agent est actuellement `8081` dans le code. Si vous le modifiez, mettez aussi à jour ce README et la configuration MCP.
