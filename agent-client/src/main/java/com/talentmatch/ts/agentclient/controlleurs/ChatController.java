@@ -1,9 +1,9 @@
 package com.talentmatch.ts.agentclient.controlleurs;
 
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
+import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.session.advisor.SessionMemoryAdvisor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,12 +14,12 @@ public class ChatController {
     private final ChatClient chatClient;
 
     public ChatController(ChatClient.Builder chatClient,
-                          ChatMemory chatMemory,
+                          SessionMemoryAdvisor sessionMemoryAdvisor,
                           SyncMcpToolCallbackProvider mcpToolCallbackProvider) {
 
         this.chatClient = chatClient
-                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
-                .defaultToolCallbacks(mcpToolCallbackProvider.getToolCallbacks())
+                .defaultAdvisors(sessionMemoryAdvisor)
+                .defaultTools(mcpToolCallbackProvider)
                 .defaultSystem("""
                         Tu es l'assistant TalentMatch (recrutement). Tu aides sur les candidats, offres,
                         candidatures, matching et sur les documents internes (politique RH, guide d'entretien,
@@ -47,7 +47,7 @@ public class ChatController {
         String id = (conversationId == null || conversationId.isBlank()) ? "default" : conversationId.trim();
         return chatClient.prompt()
                 .user(request)
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, id))
+                .advisors(SessionAdvisors.session(id))
                 .call()
                 .content();
     }
